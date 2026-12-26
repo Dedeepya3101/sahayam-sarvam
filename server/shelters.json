@@ -1,0 +1,8 @@
+[
+  { "id":"vja-01", "name":"Vijayawada Shelter for Hope", "type":"Night shelter", "lat":16.5062, "lng":80.6480, "phone":"+91 866 242 1188", "languages":["Telugu","Hindi","English"], "capacity":80, "verified":true },
+  { "id":"vja-02", "name":"Anadha Ashramam Seva Trust", "type":"Anaadha Ashramam", "lat":16.5193, "lng":80.6301, "phone":"+91 866 245 3301", "languages":["Telugu","English"], "capacity":45, "verified":true },
+  { "id":"vja-03", "name":"Akshaya Patra Community Kitchen", "type":"Food rescue NGO", "lat":16.4850, "lng":80.6902, "phone":"+91 866 284 7722", "languages":["Telugu","Hindi"], "capacity":250, "verified":true },
+  { "id":"ap-04", "name":"Guntur Helping Hands Shelter", "type":"Night shelter", "lat":16.3067, "lng":80.4365, "phone":"+91 863 222 4750", "languages":["Telugu","English","Hindi"], "capacity":60, "verified":true },
+  { "id":"ap-05", "name":"Amaravati Seva Sadan", "type":"Anaadha Ashramam", "lat":16.5730, "lng":80.3580, "phone":"+91 8645 278 190", "languages":["Telugu","Hindi"], "capacity":35, "verified":true },
+  { "id":"ap-06", "name":"Machilipatnam Coastal Relief Network", "type":"Community NGO", "lat":16.1875, "lng":81.1389, "phone":"+91 8672 223 640", "languages":["Telugu","English"], "capacity":100, "verified":true }
+]
