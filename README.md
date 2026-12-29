@@ -1,56 +1,58 @@
 # Sahayam
 
-Sahayam connects people who need food, shelter, or urgent medical help with nearby response partners. The React app works in demo mode without credentials and can use Sarvam AI and PostgreSQL when configured.
+**Sahayam** is a multilingual civic-welfare web application that connects people who need **food, shelter, or urgent free government hospital care** with nearby response partners—in their own language.
+
+Built for the **Sarvam Year-End Hackathon**, Sahayam combines four Sarvam AI models (**Saaras**, **Sarvam 105B**, **Sarvam Translate**, and **Bulbul**) with a React + Node.js + PostgreSQL stack and a zero-key demo fallback so anyone can run it locally.
+
+---
+
+## Problem & Stakeholders
+
+When someone on the street faces hunger, homelessness, or a medical emergency, language barriers and scattered emergency contacts slow down help.
+
+- **Citizens & Bystanders:** Report a need by voice or text in any of 10 Indian languages and get immediate `108` / `109` / `112` actions plus nearby directions.
+- **Government Hospitals & 108 Ambulance:** Receive structured urgency triage and condition summaries for free government treatment.
+- **Shelters & NGOs:** View incoming reports on a live feed and update dispatch status (`Open` → `Dispatched` → `Fulfilled`).
+- **District / Civic Coordinators:** Track report counts, response timelines, and partner coverage from a single API.
+
+---
+
+## Sarvam AI Integration
+
+| Product | Role in Sahayam | Endpoint |
+| :--- | :--- | :--- |
+| **Saaras** | Speech-to-text transcription in Indian languages | `POST /api/stt` |
+| **Sarvam 105B** | Structured urgency triage & condition analysis | `POST /api/analyze` |
+| **Sarvam Translate** | Multilingual alert translation across 10 Indian languages | `POST /api/translate` |
+| **Bulbul** | Spoken audio alerts for accessibility & quick playback | `POST /api/tts` |
+
+---
+
+## Key Features
+
+- **Three Response Modes:** Dedicated flows for **Food**, **Shelter**, and **Hospital Emergency (Free Govt)**.
+- **Hospital Emergency Workflow:** Condition/injury input, one-tap **Dial Emergency Ambulance (`108`)**, quick dial **`109`**, and India's **`112`** emergency response.
+- **Nearest Free Government Hospitals:** Lists Vijayawada government hospitals marked as free treatment, sorts by Haversine distance when GPS is shared, and provides directions and phone actions. *(Reference directory: [NTR District Hospitals](https://ntr.ap.gov.in/public-utility-category/hospitals/page/15/).)*
+- **PostgreSQL Persistence + Demo Fallback:** Automatically creates and seeds `shelters`, `reports`, and `dispatch_events` tables on startup. Falls back cleanly to in-memory storage if PostgreSQL is unreachable, and runs without paid keys in demo mode.
+- **Live Dispatch Feed & Audit Trail:** Tracks every status transition (`Open` → `Dispatched` → `Fulfilled`) with persisted timestamps.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React, Vite, Tailwind CSS
+- **Backend:** Node.js (18+), Express
+- **Database:** PostgreSQL (`pg`) with idempotent `schema.sql` & automatic seeding
+- **AI / Voice:** Sarvam AI APIs (`saaras`, `sarvam-105b`, `sarvam-translate`, `bulbul`)
+
+---
 
 ## Setup
 
-Use Node.js 18 or newer.
+Use **Node.js 18 or newer**.
 
-1. Start the API:
+### 1. Start the Backend API
 
-   ```sh
-   cd server
-   npm install
-   ```
-
-   Copy `.env.example` to `.env`. Leave `DATABASE_URL` empty for in-memory mode. For PostgreSQL, create a database named `sahayam` in pgAdmin, then set a PostgreSQL connection URL. URL-encode reserved characters in the username or password (for example, `@` becomes `%40`). Set `SARVAM_API_KEY` only in the private `.env` file to enable live Sarvam requests.
-
-   ```env
-   DATABASE_URL=postgresql://username:password@localhost:5432/sahayam
-   SARVAM_API_KEY=
-   PORT=5000
-   ```
-
-   ```sh
-   npm run dev
-   ```
-
-   `schema.sql` can also be opened in pgAdmin's query tool. The server applies the same idempotent schema at startup and seeds shelters when the table is empty. If PostgreSQL is absent or unreachable at startup, reports use the in-memory fallback.
-
-2. In another terminal:
-
-   ```sh
-   cd client
-   npm install
-   npm run dev
-   ```
-
-   Open the Vite URL (normally `http://localhost:5173`). Vite proxies `/api` to port 5000.
-
-## Hospital Emergency
-
-Choose **Hospital Emergency (Free Govt)** beside Food and Shelter, enter a short condition or injury description, and optionally share GPS. Use **Dial Emergency Ambulance (108)** for ambulance access, quick dial **109**, or **112** for India's emergency response. The side panel lists government hospitals in Vijayawada, marks free government treatment, sorts by distance when GPS is available, and provides directions and phone actions when a public phone number is present. Government directory listing: [NTR District hospitals](https://ntr.ap.gov.in/public-utility-category/hospitals/page/15/).
-
-## API
-
-- `GET /api/health` — Sarvam and database mode plus active models.
-- `GET /api/shelters?category=govt_hospital|shelter|food&lat=&lng=` — partner directory, optionally sorted by Haversine distance.
-- `GET /api/stats` — report and partner counts.
-- `POST /api/analyze` — validates/analyzes a request, matches a partner, and stores the report and initial dispatch event.
-- `GET /api/reports` — reports with matched partner and dispatch timeline.
-- `PATCH /api/reports/:id/status` — moves a report to the next dispatch stage.
-- `POST /api/stt` — Saaras speech-to-text.
-- `POST /api/translate` — Sarvam Translate for ten Indian languages.
-- `POST /api/tts` — Bulbul speech synthesis.
-
-Hospital and partner directory contact details and availability can change. The seeded directory is a hackathon demo dataset; call ahead when possible. Never commit `.env` files.
+```sh
+cd server
+npm install
