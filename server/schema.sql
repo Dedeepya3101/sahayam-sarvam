@@ -12,6 +12,11 @@ CREATE TABLE IF NOT EXISTS reports (
   ambulance_requested BOOLEAN NOT NULL DEFAULT FALSE, status TEXT NOT NULL DEFAULT 'Open' CHECK(status IN ('Open','Dispatched','En Route','Fulfilled')),
   model_trace JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS person_photo_data TEXT;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS consent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS doc_type TEXT;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS doc_last4 TEXT;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS doc_eligibility_hint TEXT;
 CREATE TABLE IF NOT EXISTS dispatch_events (
   id BIGSERIAL PRIMARY KEY, report_id UUID NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
   status TEXT NOT NULL CHECK(status IN ('Open','Dispatched','En Route','Fulfilled')), note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

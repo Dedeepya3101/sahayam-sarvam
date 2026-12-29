@@ -28,6 +28,12 @@ export async function initializeDatabase(seed) {
     }
     const schema = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
     await pool.query(schema);
+    await pool.query(`ALTER TABLE reports
+      ADD COLUMN IF NOT EXISTS person_photo_data TEXT,
+      ADD COLUMN IF NOT EXISTS consent_confirmed BOOLEAN DEFAULT FALSE,
+      ADD COLUMN IF NOT EXISTS doc_type TEXT,
+      ADD COLUMN IF NOT EXISTS doc_last4 TEXT,
+      ADD COLUMN IF NOT EXISTS doc_eligibility_hint TEXT`);
     const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM shelters');
     if (!rows[0].count) {
       for (const s of seed) await pool.query(`INSERT INTO shelters(id,name,category,free_treatment,city,district,lat,lng,languages,phone,open_beds,meal_capacity,verified,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW()) ON CONFLICT(id) DO NOTHING`, [s.id,s.name,s.category,s.free_treatment||false,s.city||'Vijayawada',s.district||'NTR',s.lat,s.lng,s.languages||[],s.phone||null,s.open_beds??null,s.meal_capacity??null,s.verified]);
