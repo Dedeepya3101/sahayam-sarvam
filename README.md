@@ -1,75 +1,55 @@
-﻿# Sahayam
+# Sahayam — Bridging the Gap to a Beggar-Free India
 
-Sahayam is a multilingual civic-welfare app that connects people who need food, shelter, or urgent government hospital care with nearby response partners.
+Sahayam is a multilingual civic-welfare web platform that connects people in urgent need of **food**, **shelter**, or **government hospital care** with nearby verified response partners—ashrams, NGOs, shelters, and 108/112 emergency services.
 
-Built for the Sarvam Year-End Hackathon, it supports voice and text reporting, local partner matching, emergency actions, document assistance, and live dispatch updates. It runs with Sarvam AI credentials or in a zero-key demo mode.
+Built for the **Sarvam Year-End Hackathon** (Team **VaniSetu**), Sahayam combines voice and text reporting in 10 Indian languages, consent-gated photo and government ID processing, AI-powered urgency analysis, local partner matching, and a live dispatch feed. It works both with live **Sarvam AI** credentials and in a **zero-key deterministic demo mode**.
 
-## Problem and stakeholders
+---
 
-People experiencing hunger, homelessness, or a medical emergency can face language barriers and scattered contact information. Sahayam gives citizens and responders one place to share a request and coordinate help.
+## Live Links & Publicity
 
-- **Citizens and bystanders:** Submit a voice or text report in one of ten Indian languages, share location if they choose, and see nearby support.
-- **Government hospitals and 108 ambulance services:** Receive a concise urgency and condition summary. The app provides direct 108 and 112 actions for emergencies.
-- **Shelters and NGOs:** Review reports and move their dispatch status through Open, Dispatched, En Route, and Fulfilled.
-- **District coordinators:** Review report counts, partner coverage, and response timelines.
+- **Live App (Vercel):** https://sahayam-sarvam.vercel.app
+- **Backend API (Render):** https://sahayam-sarvam-api.onrender.com
+- **GitHub Repository:** https://github.com/Dedeepya3101/sahayam-sarvam
+- **Hashnode Write-up:** https://sahayam-builds.hashnode.dev/building-sahayam-community-care-support-with-sarvam-ai
 
-## Consent-gated report flow
+---
 
-1. A citizen or bystander describes the need by text or voice and chooses a response type.
-2. A person photo is optional. The uploader must confirm: **Person gave permission to share photo for help**. Images are limited to 4 MB.
-3. A government ID or scheme document is optional. JPG, PNG, WebP, and PDF files up to 5 MB can be sent to Document AI. The report stores only document type, masked name when available, last four ID digits when available, and an eligibility hint. The original document is not retained by this endpoint.
-4. Location is optional and is only shared after the user selects the location action.
-5. The report is analyzed and matched with a nearby verified partner. Responders can update dispatch status in the live feed.
+## The Problem
 
-The photo is held with the report only when consent is confirmed. Photo bytes and full raw ID numbers are excluded from public report responses and feeds. Treat the service as a coordination aid, not a substitute for emergency services or an official eligibility decision. In immediate danger, call 112; for ambulance service, call 108.
+Across many Indian cities, there is a painful disconnect between people in need and existing support systems:
 
-## Sarvam products
+- **Invisible Support for Street Communities:** Uneducated or vulnerable individuals begging on the streets rarely know that nearby shelters, food centers, or care homes exist—or how to navigate digital forms, portals, and phone directories to reach them.
+- **Under-Utilized Ashrams & Care Homes:** At the same time, many local ashrams, NGOs, and government-backed shelters sit under-occupied, low on funds, and short on visibility or volunteers.
+- **Language & Coordination Barriers:** Emergency reports often get lost due to language differences, scattered contact numbers, and the lack of a single live coordination feed.
 
-| Product | Sahayam use | API route |
-| --- | --- | --- |
-| Saaras | Speech-to-text for voice reports | `POST /api/stt` |
-| Sarvam 105B | Structured need and urgency analysis | `POST /api/analyze` |
-| Sarvam Translate | Translate report summaries | `POST /api/translate` |
-| Bulbul | Spoken alerts and playback | `POST /api/tts` |
-| Sarvam Document AI | Extract document type and assistance details; return masked fields | `POST /api/document-ai` |
+## Our Solution
 
-## Run locally
+Sahayam acts as a practical **bridge** between vulnerable individuals and local ashrams, NGOs, and government support channels. Instead of expecting someone on the street to find help alone, everyday citizens and bystanders can log an urgent need in seconds using voice or text, attach consent-gated details, and route the case to a nearby partner on a live dispatch feed—supporting a broader vision of a **beggar-free India** driven by visibility, coordination, and dignity.
 
-Use Node.js 18 or newer.
+---
 
-1. Start the API:
+## Key Uses & Stakeholders
 
-   ```sh
-   cd server
-   npm install
-   # Optional: copy .env.example to .env and set SARVAM_API_KEY and/or DATABASE_URL
-   npm start
-   ```
+- **Citizens & Bystanders:** Report a person needing food, shelter, or medical care via text or voice in up to 10 Indian languages, optionally share location, and surface nearby support.
+- **Government Hospitals & 108 Ambulance Services:** Receive concise urgency and condition summaries with direct one-tap **108** (ambulance) and **112** (emergency) actions.
+- **Shelters, Ashrams & NGOs:** Monitor the **Live Shelter Feed** and update case status through **Open → Dispatched → En Route → Fulfilled**.
+- **District Coordinators:** Track report counts, partner coverage, and response timelines across under-utilized care homes.
 
-2. In another terminal, start the client:
+---
 
-   ```sh
-   cd client
-   npm install
-   npm run dev
-   ```
+## End-to-End User Flow
 
-With no `SARVAM_API_KEY`, the API uses deterministic demo responses. With no reachable `DATABASE_URL`, reports use in-memory storage. Vite proxies local `/api` requests to `http://localhost:5000`.
+1. **Open the App:** A citizen or volunteer visits `https://sahayam-sarvam.vercel.app` and lands on the **Report a Need** and **Live Shelter Feed** interface.
+2. **Choose Language & Input Mode:** Select a preferred Indian language and describe the situation using text or voice (`POST /api/stt` via Saaras).
+3. **Enter Person Details & Need Type:** Enter the person's name (if known), select the category (**Food**, **Shelter**, or **Hospital / 108 Emergency**), and optionally trigger the location button to share coordinates.
+4. **Upload Person Photo (Consent-Gated):** Optionally attach a photo (up to 4 MB). The uploader **must** confirm: *"Person gave permission to share photo for help."* Raw photo bytes are excluded from public feeds.
+5. **Upload Government ID / Scheme Document (Optional):** Attach a JPG, PNG, WebP, or PDF file (up to 5 MB). Sent to `POST /api/document-ai`, which extracts only non-sensitive metadata—document type, masked name, last four ID digits, and an eligibility hint—without storing the original document or exposing raw ID numbers.
+6. **AI Analysis & Partner Matching:** The backend (`https://sahayam-sarvam-api.onrender.com`) runs urgency/need analysis (`POST /api/analyze`), summary translation (`POST /api/translate`), and spoken alert playback (`POST /api/tts`), matching the request with nearby verified partners.
+7. **Live Dispatch & Rehabilitation Loop:** The case appears in the **Live Shelter Feed** with masked fields. Responders update status across **Open → Dispatched → En Route → Fulfilled** while urgent emergencies can trigger direct **108** or **112** calls.
 
-## Split deployment (Render API + Vercel client)
-
-1. Create a Render **Web Service** from this repository with root directory `server`, build command `npm install`, and start command `npm start`. Render supplies `PORT`.
-2. In Render, optionally set `SARVAM_API_KEY`. For persistent reports, provision PostgreSQL and set `DATABASE_URL` to its connection string. Without a database, the API remains in memory mode.
-3. Set Render `FRONTEND_ORIGINS` to the exact deployed Vercel origin, for example `https://your-app.vercel.app`. For preview deployments, include each allowed origin separated by commas. When unset, the API retains permissive CORS behavior for simple demos; configure the allowlist for deployment.
-4. Create a Vercel project using `client/` as the root directory, `npm run build` as the build command, and `dist` as the output directory.
-5. Set the Vercel build environment variable `VITE_API_BASE_URL` to the Render API origin, for example `https://your-api.onrender.com` (no `/api` suffix). Redeploy after setting it.
-
-The client uses relative `/api` paths when `VITE_API_BASE_URL` is empty, which keeps local Vite proxy development working.
-
-## Privacy and demo notes
-
-- Never put API keys or database credentials in `VITE_*` variables; client build variables are public.
-- Do not submit documents or photos without the person's permission and a clear help-related purpose.
-- Public feeds show masked document details only. Full ID numbers are not returned or logged by the document route; photo bytes are omitted from public feeds and create responses.
-- Demo document results are deterministic hints, not verified identity or government eligibility results. Sarvam extraction can also be incomplete; a qualified partner or issuing office must confirm eligibility.
-- Demo and in-memory data is not durable. Use PostgreSQL for persistent deployment.
+```text
+Citizen / Volunteer  ──▶  Sahayam UI (Vercel)  ──▶  Express API (Render) + Sarvam AI
+                                                              │
+                                                              ▼
+Rehabilitation / Dispatch  ◀──  Live Shelter Feed  ◀──  Ashrams / NGOs / Govt (108/112)
